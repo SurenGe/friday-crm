@@ -1,0 +1,163 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AiNotification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  type      String   // NEW_TASK, COMPLETED, IDLE, END_OF_DAY
+  message   String
+  createdAt DateTime @default(now())
+  read      Boolean  @default(false)
+}
+
+model Memory {
+  id        Int      @id @default(autoincrement())
+  content   String   // Само воспоминание или факт
+  category  String   @default("GENERAL") // PREFERENCE, IMPORTANT, LOG
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model IpCamera {
+  id        Int      @id @default(autoincrement())
+  name      String   // напр. "Главный зал", "Склад", "Химчистка"
+  url       String   // Адрес потока или JPEG-снимка
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model GroupTrend {
+  id        Int      @id @default(autoincrement())
+  trendType String   // COALITION, NEGATIVITY_SPIKE, SABOTAGE
+  description String
+  affectedUsers String // Список имен через запятую
+  severity  String   // LOW, MEDIUM, HIGH, CRITICAL
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  email    String @unique
+  password String 
+  name     String?
+  role     String @default("MASTER")
+  
+  // Голос и Психология
+  voiceSignature String? 
+  psychProfile   String?  // Развернутый портрет
+  mentalHealthScore Int @default(100)
+  
+  // Глубокая аналитика (0-100)
+  reliabilityScore Int @default(100) // Надежность
+  leadershipScore  Int @default(0)   // Лидерский потенциал
+  stabilityScore   Int @default(100) // Эмоциональная стабильность
+  loyaltyScore     Int @default(100) // Лояльность
+  
+  // Скрытые данные
+  deceptionLog    String? // Лог замеченных попыток обмана или "херни"
+  criticalFlags   String? // Маниакальные, депрессивные или агрессивные паттерны
+  humorStyle      String? // Анализ чувства юмора (саркастичный, добрый, черный и т.д.)
+  
+  workItems WorkItem[] @relation("MasterWork")
+  notes    Note[]
+}
+
+model Client {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String   @unique
+  email     String?
+  telegramChatId String? @unique // ID чата для уведомлений
+  createdAt DateTime @default(now())
+  orders    Order[]
+}
+
+model Order {
+  id          Int      @id @default(autoincrement())
+  orderNumber String   @unique 
+  publicToken String   @unique @default(uuid()) 
+  
+  // Описание обуви
+  brand       String?  // напр. "Nike"
+  shoeType    String?  // напр. "Кроссовки"
+  color       String?  // напр. "Черный"
+  
+  status      String   @default("NEW") 
+  paymentStatus String @default("UNPAID") 
+  paymentMethod String? 
+  
+  price       Float    // Общая стоимость заказа
+  deadline    DateTime? 
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  clientId    Int
+  client      Client   @relation(fields: [clientId], references: [id])
+  
+  workItems   WorkItem[]
+  
+  notes       Note[]
+  images      Image[]
+}
+
+model WorkItem {
+  id          Int      @id @default(autoincrement())
+  name        String   // Название работы (напр. "Прошивка")
+  department  String   // REPAIR, RESTORATION, CLEANING
+  status      String   @default("PENDING") // PENDING, DONE
+  
+  price       Float    // Стоимость этой конкретной работы
+  
+  // Для химчистки
+  isZachistka Boolean  @default(false)
+  isDochistka Boolean  @default(false)
+  
+  orderId     Int
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  
+  masterId    Int?
+  master      User?    @relation("MasterWork", fields: [masterId], references: [id])
+  
+  completedAt DateTime? // Для учета времени начисления ЗП
+}
+model Note {
+  id        Int      @id @default(autoincrement())
+  content   String
+  createdAt DateTime @default(now())
+  
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  
+  userId    Int?     // Кто оставил заметку (опционально)
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+model Product {
+  id        Int      @id @default(autoincrement())
+  name      String
+  sku       String?  @unique // Артикул
+  quantity  Float    @default(0)
+  unit      String   @default("шт") // шт, мл, гр
+  price     Float    @default(0)    // Себестоимость или цена закупки
+  updatedAt DateTime @updatedAt
+}
+
+model Image {
+  id        Int      @id @default(autoincrement())
+  url       String
+  type      String   @default("BEFORE") // BEFORE (До), AFTER (После)
+  createdAt DateTime @default(now())
+  
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}

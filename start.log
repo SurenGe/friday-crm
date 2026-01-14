@@ -1,0 +1,13 @@
+
+> crm@0.1.0 start
+> next start
+
+  ▲ Next.js 14.2.35
+  - Local:        http://localhost:3000
+
+ ✓ Starting...
+ ✓ Ready in 118ms
+[31m[auth][error][0m UntrustedHost: Host must be trusted. URL was: http://127.0.0.1:3000/api/auth/session. Read more at https://errors.authjs.dev#untrustedhost
+    at /Users/surengalstian/Documents/projects/shoe-repair-site/crm/.next/server/middleware.js:416:54001
+    at sh (/Users/surengalstian/Documents/projects/shoe-repair-site/crm/.next/server/middleware.js:416:56701)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
